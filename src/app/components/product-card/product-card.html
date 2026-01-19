@@ -1,0 +1,17 @@
+<div class="card">
+  <div class="card-image">
+    <img [src]="product.url_image || 'https://picsum.photos/420/320'" [alt]="product.product_name" />
+  </div>
+  <div class="card-body">
+    <h3 class="card-title">{{ product.product_name }}</h3>
+    <div class="meta">
+      <span class="type">{{ product.type_name }}</span>
+      <span class="size" *ngIf="product.size_name">• {{ product.size_name }}</span>
+    </div>
+    <div class="price">{{ product.product_price | number }} FCFA</div>
+    <div class="small">Seller: {{ product.admin_name }} • Qty: {{ product.product_quantity }}</div>
+  </div>
+  <div class="card-actions">
+    <button class="btn btn-primary">View</button>
+  </div>
+</div>

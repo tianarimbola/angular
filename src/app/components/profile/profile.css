@@ -1,0 +1,8 @@
+:host{display:block;padding:18px}
+.profile header h1{margin:0;color:#2c3e50}
+.lead{color:#666;margin:6px 0 14px}
+.suggestions{list-style:none;padding:0}
+.suggestions li{padding:8px 0;border-bottom:1px solid #f0f0f0;color:#333}
+.actions{margin-top:18px;display:flex;gap:10px}
+.btn{padding:8px 12px;border-radius:8px;border:none}
+.btn-primary{background:#2c3e50;color:#fff}

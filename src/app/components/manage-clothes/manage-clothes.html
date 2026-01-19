@@ -1,0 +1,170 @@
+<section class="manage-clothes">
+  <header class="mc-header">
+    <h1>Manage Clothes</h1>
+    <button class="btn add" type="button" (click)="toggleForm()">
+      {{ showForm ? 'Cancel' : 'Add New Item' }}
+    </button>
+  </header>
+
+  <div class="add-form" *ngIf="showForm">
+    <label>
+      Admin
+      <select [(ngModel)]="newProduct.admin_id" name="admin_id">
+        <option [ngValue]="null">— none —</option>
+        <option *ngFor="let a of admins" [ngValue]="a">{{ a.admin_name }}</option>
+      </select>
+    </label>
+
+    <label>
+      Type
+      <select [(ngModel)]="newProduct.type_id" name="type_id">
+        <option [ngValue]="null">— select —</option>
+        <option *ngFor="let t of types" [ngValue]="t">{{ t.type_name }}</option>
+      </select>
+    </label>
+
+    <label>
+      Size
+      <select [(ngModel)]="newProduct.size_id" name="size_id">
+        <option [ngValue]="null">— select —</option>
+        <option *ngFor="let s of sizes" [ngValue]="s">{{ s.size_name }}</option>
+      </select>
+    </label>
+
+    <label>
+      Product Name
+      <input type="text" placeholder="e.g. bob shirt" [(ngModel)]="newProduct.product_name" name="product_name" />
+    </label>
+
+    <label>
+      Price
+      <input type="number" placeholder="e.g. 250000" [(ngModel)]="newProduct.product_price" name="product_price" />
+    </label>
+
+    <label>
+      Quantity
+      <input type="number" placeholder="e.g. 12" [(ngModel)]="newProduct.product_quantity" name="product_quantity" />
+    </label>
+
+    <label>
+      Date
+      <input type="datetime-local" [(ngModel)]="newProduct.product_date" name="product_date" />
+    </label>
+
+    <label>
+      Image file
+      <input type="file" (change)="onFileSelected($event)" accept="image/*" required />
+    </label>
+
+    <div *ngIf="selectedFileName" class="small">Selected file: {{ selectedFileName }}</div>
+
+    <div *ngIf="preview" class="image-preview">
+      <strong>Preview</strong>
+      <img [src]="preview" alt="preview" style="max-width:200px; display:block; margin-top:8px;" />
+    </div>
+
+    <div class="form-actions">
+      <button class="btn success" type="button" (click)="createProductRemote()" [disabled]="uploading || !selectedFile || !newProduct.product_name || !newProduct.product_price || !newProduct.product_date || !newProduct.product_quantity">{{ uploading ? 'Uploading...' : 'Save' }}</button>
+      <button class="btn" type="button" (click)="cancelForm()" [disabled]="uploading">Cancel</button>
+    </div>
+
+    <div class="small success" *ngIf="successMessage">{{ successMessage }}</div>
+    <div class="small error" *ngIf="uploadError">{{ uploadError }}</div>
+  </div>
+
+  <div class="products-section">
+    <h2>Products</h2>
+    
+    <!-- Filtrage par type -->
+    <div class="filter-types">
+      <button class="filter-btn" 
+        [class.active]="selectedTypeId === null"
+        (click)="filterByType(null)">
+        All Types
+      </button>
+      <button *ngFor="let t of types" 
+        class="filter-btn"
+        [class.active]="selectedTypeId === t.type_id"
+        (click)="filterByType(t.type_id)">
+        {{ t.type_name }}
+      </button>
+    </div>
+
+    <!-- Filtrage par size -->
+    <div class="filter-sizes">
+      <button class="filter-btn" 
+        [class.active]="selectedSizeId === null"
+        (click)="filterBySize(null)">
+        All Sizes
+      </button>
+      <button *ngFor="let s of sizes" 
+        class="filter-btn"
+        [class.active]="selectedSizeId === s.size_id"
+        (click)="filterBySize(s.size_id)">
+        {{ s.size_name }}
+      </button>
+    </div>
+    
+    <!-- Grille de cartes (5 colonnes) -->
+    <div class="products-grid">
+      <div *ngFor="let p of getFilteredProducts().slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)" class="product-card">
+        <!-- Image du produit -->
+        <div class="card-image">
+          <img *ngIf="previewImage(p); else noImage" [src]="previewImage(p)" alt="{{ p.product_name }}" />
+          <ng-template #noImage>
+            <div class="no-preview-card">
+              <small *ngIf="p.url_image">{{ p.url_image }}</small>
+              <small *ngIf="!p.url_image">No image</small>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Contenu de la carte -->
+        <div class="card-content">
+          <h3 class="product-title">{{ p.product_name }}</h3>
+          
+          <div class="card-meta">
+            <div class="meta-row">
+              <span class="label">Type:</span>
+              <span class="value">{{ getTypeName(p.type_id) }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="label">Size:</span>
+              <span class="value">{{ getSizeName(p.size_id) }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="label">Price:</span>
+              <span class="price">{{ p.product_price | number }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="label">Qty:</span>
+              <span class="value">{{ p.product_quantity }}</span>
+            </div>
+            <div class="meta-row" *ngIf="p.admin_id">
+              <span class="label">Admin:</span>
+              <span class="value">{{ getAdminName(p.admin_id) }}</span>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn danger small" (click)="removeProduct(p.product_id)">Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message si aucun produit -->
+      <div *ngIf="getFilteredProducts().length === 0" class="empty-state">No products — try another filter or add one.</div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="getFilteredProducts().length > itemsPerPage">
+      <button class="btn pagination-btn" (click)="currentPage = currentPage - 1" [disabled]="currentPage === 1">← Previous</button>
+      
+      <div class="page-info">
+        Page {{ currentPage }} of {{ Math.ceil(getFilteredProducts().length / itemsPerPage) }}
+      </div>
+      
+      <button class="btn pagination-btn" (click)="currentPage = currentPage + 1" [disabled]="currentPage >= Math.ceil(getFilteredProducts().length / itemsPerPage)">Next →</button>
+    </div>
+  </div>
+</section>

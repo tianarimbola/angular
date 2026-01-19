@@ -1,0 +1,10 @@
+<section class="stats">
+  <h1>Statistiques</h1>
+  <div class="cards">
+    <div class="metric" *ngFor="let m of metrics">
+      <div class="value">{{ m.value | number }}</div>
+      <div class="label">{{ m.label }}</div>
+    </div>
+  </div>
+  <p class="note">(Données statiques — maquette)</p>
+</section>

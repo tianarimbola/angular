@@ -1,0 +1,7 @@
+:host{display:flex;align-items:center;justify-content:center;height:100vh}
+.login-card{background:var(--surface);padding:28px;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,0.08);width:360px;text-align:center}
+.login-card h1{margin:0 0 6px;color:var(--accent)}
+.lead{color:#666;margin-bottom:12px}
+.form input{display:block;width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #e8e8e8}
+.btn{display:inline-block;padding:8px 14px;border-radius:8px;border:none}
+.btn-primary{background:var(--accent);color:#fff;margin-top:8px;text-decoration:none}

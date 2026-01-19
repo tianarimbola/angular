@@ -1,0 +1,14 @@
+<div class="hp-header">
+  <div class="title">
+    <h1>Collection — Vêtements</h1>
+    <p class="subtitle">Sélection choisie — élégant, moderne et responsable.</p>
+  </div>
+
+  <div class="controls">
+    <input placeholder="Rechercher un produit ou type..." [(ngModel)]="query" />
+  </div>
+</div>
+
+<div class="products-grid">
+  <app-product-card *ngFor="let p of filtered" [product]="p"></app-product-card>
+</div>

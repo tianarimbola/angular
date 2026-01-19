@@ -1,0 +1,15 @@
+<section class="profile">
+  <header>
+    <h1>Profil — {{ name }}</h1>
+    <p class="lead">Bienvenue sur votre espace vendeur. Voici quelques suggestions pour améliorer vos ventes :</p>
+  </header>
+
+  <ul class="suggestions">
+    <li *ngFor="let s of suggestions">• {{ s }}</li>
+  </ul>
+
+  <div class="actions">
+    <button class="btn btn-primary">Modifier le profil</button>
+    <button class="btn">Voir statistiques</button>
+  </div>
+</section>
